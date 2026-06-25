@@ -1,5 +1,5 @@
 {
-  "name": "shopify-emarsys-data-sync-worker",
+  "name": "product-csv-feed-worker",
   "version": "0.0.0",
   "private": true,
   "scripts": {

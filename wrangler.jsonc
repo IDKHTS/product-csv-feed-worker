@@ -4,7 +4,7 @@
  */
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "shopify-emarsys-data-sync-worker",
+	"name": "product-csv-feed-worker",
 	"main": "src/index.ts",
 	"compatibility_date": "2026-05-18",
 	"observability": {

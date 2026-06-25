@@ -11,7 +11,7 @@ import worker from "../src/index";
 // `Request` to pass to `worker.fetch()`.
 const IncomingRequest = Request<unknown, IncomingRequestCfProperties>;
 
-describe("shopify-emarsys-data-sync-worker", () => {
+describe("product-csv-feed-worker", () => {
 	it("responds with ok on /health (unit style)", async () => {
 		const request = new IncomingRequest("http://example.com/health");
 		// Create an empty context to pass to `worker.fetch()`.

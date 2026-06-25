@@ -15,14 +15,7 @@
 		"nodejs_compat"
 	],
 	"vars": {
-		"PRODUCTS_SOURCE_URL": "http://n8n.kuaizao.org/webhook/appsmith/export/product",
-		"EMARSYS_AUTH_URL": "https://auth.emarsys.net/oauth2/token",
-		"EMARSYS_CONTACT_URL": "https://api.emarsys.net/api/v3/contact/",
-		"EMARSYS_EVENT_TRIGGER_BASE_URL": "https://api.emarsys.net/api/v3",
-		"EMARSYS_ORDER_EVENT_ID": "",
-		"EMARSYS_FIELD_OPTIN_ID": "31",
-		"EMARSYS_FIELD_REGION_ID": "8062",
-		"EMARSYS_REGION_BY_SHOP_DOMAIN": "{\"snapmaker-eu.myshopify.com\":\"European Union\",\"snapmaker-us.myshopify.com\":\"United States\",\"snapmaker.myshopify.com\":\"Global\"}"
+		"PRODUCTS_SOURCE_URL": "http://n8n.kuaizao.org/webhook/appsmith/export/product"
 	}
 	/**
 	 * Smart Placement

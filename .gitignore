@@ -165,3 +165,8 @@ dist
 .env*
 !.env.example
 .wrangler/
+
+# AI / Claude
+CLAUDE.md
+AGENTS.md
+.claude/

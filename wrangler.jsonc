@@ -7,16 +7,48 @@
 	"name": "product-csv-feed-worker",
 	"main": "src/index.ts",
 	"compatibility_date": "2026-05-18",
-	"observability": {
-		"enabled": true
-	},
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    },
+    "traces": {
+      "enabled": true
+    }
+  },
 	"upload_source_maps": true,
 	"compatibility_flags": [
 		"nodejs_compat"
 	],
 	"vars": {
-		"PRODUCTS_SOURCE_URL": "http://n8n.kuaizao.org/webhook/appsmith/export/product"
+		// 产品 CSV 的上游 JSON 数据源
+		"PRODUCTS_SOURCE_URL": "http://n8n.kuaizao.org/webhook/appsmith/export/product",
+
+		// ── Emarsys 字段 ID 映射 ──
+		// 系统字段（固定，所有账号通用）：1=First Name, 2=Last Name, 10=Address, 11=City, 12=State, 13=ZIP, 14=Country, 15=Phone
+		// 自定义字段（按实际 Emarsys 账号调整）：31=Opt-in, 8062=Region
+		// 留空则该字段不会同步
+		"EMARSYS_FIELD_OPTIN_ID": "31",
+		"EMARSYS_FIELD_REGION_ID": "8062",
+		"EMARSYS_FIELD_FIRST_NAME_ID": "1",
+		"EMARSYS_FIELD_LAST_NAME_ID": "2",
+		"EMARSYS_FIELD_PHONE_ID": "15",
+		"EMARSYS_FIELD_ADDRESS_ID": "10",
+		"EMARSYS_FIELD_CITY_ID": "11",
+		"EMARSYS_FIELD_STATE_ID": "12",
+		"EMARSYS_FIELD_ZIP_ID": "13",
+		"EMARSYS_FIELD_COUNTRY_ID": "14",
+
+		// 店铺域名 -> Emarsys Locale 值 映射（JSON 字符串，对应 SAP 自定义字段 8062）
+		"EMARSYS_REGION_BY_SHOP_DOMAIN": "{\"snapmaker-eu.myshopify.com\":\"European Union\",\"snapmaker-us.myshopify.com\":\"United States\",\"test-snapmaker.myshopify.com\":\"Global\"}"
 	}
+
+	// ── 密钥类配置（不要写在这里！用命令设置或 .dev.vars）──
+	// npx wrangler secret put SHOPIFY_WEBHOOK_SECRET         # 单店铺兜底
+	// npx wrangler secret put SHOPIFY_WEBHOOK_SECRETS        # 多店铺映射（JSON）
+	// npx wrangler secret put EMARSYS_CLIENT_ID
+	// npx wrangler secret put EMARSYS_CLIENT_SECRET
+
 	/**
 	 * Smart Placement
 	 * https://developers.cloudflare.com/workers/configuration/smart-placement/#smart-placement

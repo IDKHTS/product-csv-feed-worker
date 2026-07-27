@@ -1,0 +1,13 @@
+# Shopify / Emarsys 本地开发密钥
+# 复制此文件为 .dev.vars 并填入真实值
+# cp .dev.vars.example .dev.vars
+
+# 多店铺模式：JSON 映射（推荐，优先级高于 SHOPIFY_WEBHOOK_SECRET）
+SHOPIFY_WEBHOOK_SECRETS={"store1.myshopify.com":"secret1","store2.myshopify.com":"secret2"}
+
+# 单店铺模式：兜底值（多店铺模式下可留空）
+SHOPIFY_WEBHOOK_SECRET=
+
+# Emarsys API 凭据
+EMARSYS_CLIENT_ID=
+EMARSYS_CLIENT_SECRET=

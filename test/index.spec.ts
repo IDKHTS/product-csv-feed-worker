@@ -12,6 +12,14 @@ import worker from "../src/index";
 const IncomingRequest = Request<unknown, IncomingRequestCfProperties>;
 
 describe("product-csv-feed-worker", () => {
+	// deep health check 返回 { ok, checks: { upstream, emarsys } }
+	async function expectHealthy(res: Response) {
+		const body = (await res.json()) as { ok: boolean; checks?: Record<string, string> };
+		expect(body.ok).toBe(true);
+		expect(body.checks).toHaveProperty("upstream");
+		expect(body.checks).toHaveProperty("emarsys");
+	}
+
 	it("responds with ok on /health (unit style)", async () => {
 		const request = new IncomingRequest("http://example.com/health");
 		// Create an empty context to pass to `worker.fetch()`.
@@ -19,11 +27,11 @@ describe("product-csv-feed-worker", () => {
 		const response = await worker.fetch(request, env, ctx);
 		// Wait for all `Promise`s passed to `ctx.waitUntil()` to settle before running test assertions
 		await waitOnExecutionContext(ctx);
-		expect(await response.json()).toEqual({ ok: true });
+		await expectHealthy(response);
 	});
 
 	it("responds with ok on /health (integration style)", async () => {
 		const response = await SELF.fetch("https://example.com/health");
-		expect(await response.json()).toEqual({ ok: true });
+		await expectHealthy(response);
 	});
 });

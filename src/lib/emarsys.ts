@@ -96,28 +96,30 @@ export async function emarsysUpsertContact(
 		// PUT 返回 401 → token 可能提前失效，刷新后重试一次
 		if (putRes.status === 401) throw new TokenExpiredError();
 
-		const putBody = (await putRes.json().catch(() => null)) as Record<string, unknown> | null;
+		const putBody = (await putRes.json().catch(() => null)) as EmarsysReply | null;
+		const putError = getContactError(putBody);
 
-		if (putRes.ok && putBody?.replyCode === 0) {
-			const ids = (putBody?.data as Record<string, unknown>)?.ids as number[] | undefined;
+		// 更新成功：HTTP 2xx + replyCode 0 + 该联系人无业务错误。
+		// 注意：Emarsys 对"联系人不存在"返回外层 replyCode 0，但真正的 2008 错误藏在
+		// data.errors 里。必须排除，否则会误报 updated、永远不触发 POST 创建。
+		if (putRes.ok && putBody?.replyCode === 0 && !putError) {
+			const ids = putBody?.data?.ids;
 			const result: UpsertResult = { action: "updated", email, contactId: ids?.[0] };
 			log.info({ event: "emarsys_upsert", ...result, api_reply: putBody });
 			return result;
 		}
 
-		// PUT 返回 2008（不存在）→ POST 创建
-		const isNotFound = putBody?.replyCode !== 0 &&
-			JSON.stringify(putBody).includes("2008");
-
-		if (isNotFound) {
+		// PUT 报 2008（联系人不存在）→ POST 创建
+		if (putError?.code === "2008") {
 			const postRes = await sendContact(contactUrl, token, "POST", contact);
 
 			if (postRes.status === 401) throw new TokenExpiredError();
 
-			const postBody = (await postRes.json().catch(() => null)) as Record<string, unknown> | null;
+			const postBody = (await postRes.json().catch(() => null)) as EmarsysReply | null;
+			const postError = getContactError(postBody);
 
-			if (postRes.ok && postBody?.replyCode === 0) {
-				const ids = (postBody?.data as Record<string, unknown>)?.ids as number[] | undefined;
+			if (postRes.ok && postBody?.replyCode === 0 && !postError) {
+				const ids = postBody?.data?.ids;
 				const result: UpsertResult = { action: "created", email, contactId: ids?.[0] };
 				log.info({ event: "emarsys_upsert", ...result, api_reply: postBody });
 				return result;
@@ -143,6 +145,31 @@ export async function emarsysUpsertContact(
 }
 
 // ─── Internal ────────────────────────────────────────────────────────
+
+/** Emarsys API 响应的最小结构 */
+interface EmarsysReply {
+	replyCode?: number;
+	replyText?: string;
+	data?: {
+		ids?: number[];
+		errors?: Record<string, Record<string, string>>;
+	};
+}
+
+/**
+ * 提取单个联系人响应中的业务错误（如 2008 联系人不存在）。
+ * Emarsys 对"联系人不存在"等错误放在 data.errors，且外层 replyCode 仍为 0。
+ * 单联系人请求下 data.errors 只会是这一条记录，取第一个即可。
+ */
+function getContactError(body: EmarsysReply | null): { code: string; message: string } | null {
+	const errors = body?.data?.errors;
+	if (!errors) return null;
+	const email = Object.keys(errors)[0];
+	if (!email) return null;
+	const entries = Object.entries(errors[email]);
+	if (!entries.length) return null;
+	return { code: entries[0][0], message: entries[0][1] };
+}
 
 class TokenExpiredError extends Error {
 	constructor() { super("token expired"); }
